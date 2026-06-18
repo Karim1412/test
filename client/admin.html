@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#E8A0BF">
+  <title>لوحة التحكم - منصة المرأة المتحجبة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+
+  <!-- ===== DASHBOARD SECTION ===== -->
+  <section id="dashboardSection" class="section active" style="display:flex;">
+    <div class="dashboard-header">
+      <div class="dashboard-header-inner">
+        <div class="dashboard-logo">
+          <span class="logo-icon">🌸</span>
+          <span class="logo-text">لوحة التحكم</span>
+        </div>
+        <div class="dashboard-actions">
+          <button class="btn-refresh" onclick="loadPhotos()" title="تحديث">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-body">
+      <div class="dashboard-stats">
+        <div class="stat-card glass-card">
+          <span class="stat-number" id="totalPhotos">0</span>
+          <span class="stat-label">مجموع الصور</span>
+        </div>
+        <div class="stat-card glass-card">
+          <span class="stat-number" id="todayPhotos">0</span>
+          <span class="stat-label">صور اليوم</span>
+        </div>
+      </div>
+
+      <div class="search-bar glass-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="ابحث عن صورة..." oninput="debounceSearch()">
+      </div>
+
+      <div id="photosGrid" class="photos-grid">
+        <div class="loading-photos">
+          <div class="spinner"></div>
+          <p>جاري تحميل الصور...</p>
+        </div>
+      </div>
+
+      <div id="pagination" class="pagination"></div>
+    </div>
+  </section>
+
+  <!-- ===== LIGHTBOX ===== -->
+  <div id="lightbox" class="lightbox" style="display:none;" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox(event)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <img id="lightboxImg" alt="صورة">
+      <div class="lightbox-info">
+        <p><strong>تاريخ الرفع:</strong> <span id="lightboxDate"></span></p>
+        <p><strong>الجهاز:</strong> <span id="lightboxDevice"></span></p>
+      </div>
+      <button class="btn-danger" onclick="deleteFromLightbox()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+          حذف الصورة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="adminToast" class="toast" style="display:none;">
+    <div class="toast-content">
+      <span id="adminToastIcon" class="toast-icon">✅</span>
+      <span id="adminToastMessage" class="toast-message"></span>
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
