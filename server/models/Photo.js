@@ -1,13 +1,9 @@
 const mongoose = require('mongoose');
 
 const photoSchema = new mongoose.Schema({
-  photoUrl: {
+  imageData: {
     type: String,
-    required: [true, 'رابط الصورة مطلوب'],
-  },
-  originalName: {
-    type: String,
-    default: '',
+    required: [true, 'بيانات الصورة مطلوبة'],
   },
   deviceInfo: {
     type: String,

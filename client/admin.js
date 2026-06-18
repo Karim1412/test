@@ -32,6 +32,9 @@ async function loadPhotos(page = 1) {
     if (currentSearch) url += `&search=${encodeURIComponent(currentSearch)}`;
 
     const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
     const result = await response.json();
 
     if (result.success) {
@@ -40,7 +43,8 @@ async function loadPhotos(page = 1) {
       grid.innerHTML = `<div class="empty-state"><span class="empty-icon">❌</span><p>${result.message}</p></div>`;
     }
   } catch (err) {
-    grid.innerHTML = `<div class="empty-state"><span class="empty-icon">❌</span><p>فشل الاتصال بالخادم</p></div>`;
+    console.error('Admin Error:', err);
+    grid.innerHTML = `<div class="empty-state"><span class="empty-icon">❌</span><p>فشل الاتصال بالخادم (${err.message})</p></div>`;
   }
 }
 
@@ -68,9 +72,9 @@ function renderPhotos(data) {
     return;
   }
 
-  grid.innerHTML = data.photos.map(photo => `
-    <div class="photo-card" onclick="openLightbox('${photo._id}', '${photo.photoUrl.replace(/'/g, "\\'")}', '${formatDate(photo.uploadedAt)}', '${(photo.deviceInfo || '').replace(/'/g, "\\'")}')">
-      <img src="${photo.photoUrl}" alt="صورة مرفوعة" loading="lazy">
+  grid.innerHTML = data.photos.filter(photo => photo.imageData).map(photo => `
+    <div class="photo-card" onclick="openLightbox('${photo._id}', '${photo.imageData.replace(/'/g, "\\'")}', '${formatDate(photo.uploadedAt)}', '${(photo.deviceInfo || '').replace(/'/g, "\\'")}')">
+      <img src="${photo.imageData}" alt="صورة مرفوعة" loading="lazy">
       <div class="photo-card-overlay">
         <span class="photo-date">${formatDate(photo.uploadedAt)}</span>
       </div>
@@ -128,9 +132,9 @@ function debounceSearch() {
    ======================================== */
 let lightboxPhotoId = null;
 
-function openLightbox(id, url, date, device) {
+function openLightbox(id, imageData, date, device) {
   lightboxPhotoId = id;
-  document.getElementById('lightboxImg').src = url;
+  document.getElementById('lightboxImg').src = imageData;
   document.getElementById('lightboxDate').textContent = date;
   document.getElementById('lightboxDevice').textContent = device || 'غير معروف';
   document.getElementById('lightbox').style.display = 'flex';

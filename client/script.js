@@ -1,19 +1,11 @@
-/* ========================================
-   منصة المرأة المتحجبة - سكريبت التصوير
-   Hijab Platform - Camera & Upload Script
-   ======================================== */
-
 let currentStream = null;
-let capturedImageBlob = null;
 
-/* ----- Section Navigation. ----- */
 function showSection(id) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   const section = document.getElementById(id);
   if (section) section.classList.add('active');
 }
 
-/* ----- Toast Notifications ----- */
 function showToast(message, icon = '⚠️') {
   const toast = document.getElementById('errorToast');
   const msgEl = document.getElementById('errorMessage');
@@ -24,14 +16,10 @@ function showToast(message, icon = '⚠️') {
   setTimeout(() => { toast.style.display = 'none'; }, 4000);
 }
 
-/* ----- Loading Overlay ----- */
 function showLoading(show = true) {
   document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
 }
 
-/* ========================================
-   CAMERA FUNCTIONS
-   ======================================== */
 async function startCamera() {
   showSection('cameraSection');
   try {
@@ -71,15 +59,15 @@ function capturePhoto() {
   ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
   ctx.restore();
 
-  canvas.toBlob(
-    (blob) => {
-      capturedImageBlob = blob;
+  canvas.toBlob((blob) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result;
       stopCamera();
-      submitPhoto();
-    },
-    'image/jpeg',
-    0.92
-  );
+      submitPhoto(base64);
+    };
+    reader.readAsDataURL(blob);
+  }, 'image/jpeg', 0.92);
 }
 
 function stopCamera() {
@@ -93,36 +81,23 @@ function stopCamera() {
 
 function goBackToLanding() {
   stopCamera();
-  capturedImageBlob = null;
   showSection('landingSection');
 }
 
-/* ========================================
-   PHOTO UPLOAD
-   ======================================== */
-async function submitPhoto() {
-  if (!capturedImageBlob) {
-    showToast('الرجاء التقاط صورة أولاً', '📸');
-    return;
-  }
-
+async function submitPhoto(imageData) {
   showLoading(true);
 
   try {
-    const formData = new FormData();
-    formData.append('photo', capturedImageBlob, 'hijab-photo.jpg');
-
     const deviceInfo = [
       navigator.userAgent,
       `Language: ${navigator.language}`,
       `Platform: ${navigator.platform || 'unknown'}`,
     ].join(' | ');
 
-    formData.append('deviceInfo', deviceInfo);
-
     const response = await fetch('/api/photos/upload', {
       method: 'POST',
-      body: formData,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageData, deviceInfo }),
     });
 
     const result = await response.json();
@@ -130,8 +105,6 @@ async function submitPhoto() {
     showLoading(false);
 
     if (result.success) {
-      capturedImageBlob = null;
-      stopCamera();
       showThankYou();
     } else {
       showToast(result.message || 'حدث خطأ أثناء الإرسال', '❌');
@@ -144,9 +117,6 @@ async function submitPhoto() {
   }
 }
 
-/* ========================================
-   THANK YOU
-   ======================================== */
 function showThankYou() {
   showSection('thankyouSection');
   const animation = document.querySelector('.success-animation');
@@ -156,9 +126,6 @@ function showThankYou() {
   });
 }
 
-/* ========================================
-   CLEANUP on page unload
-   ======================================== */
 window.addEventListener('beforeunload', () => {
   stopCamera();
 });
